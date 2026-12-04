@@ -1,0 +1,2095 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LUMEN // Hobby Photography Portfolio</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter (UI), Playfair Display (Editorial Headers), JetBrains Mono (EXIF Telemetry) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            gallery: {
+              light: '#FAF9F6',
+              lightCard: '#FFFFFF',
+              dark: '#0B0B0D',
+              darkCard: '#141418',
+              accent: '#D97706',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom subtle scrollbar and masonry layout helpers */
+    body {
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .masonry-grid {
+      column-count: 1;
+      column-gap: 1.5rem;
+    }
+    @media (min-width: 640px) {
+      .masonry-grid {
+        column-count: 2;
+      }
+    }
+    @media (min-width: 1024px) {
+      .masonry-grid {
+        column-count: 3;
+      }
+    }
+
+    .masonry-item {
+      break-inside: avoid;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Smooth card entrance animation */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Hide scrollbars on horizontal pill containers on mobile */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+
+<body class="bg-gallery-light text-stone-900 dark:bg-gallery-dark dark:text-stone-100 transition-colors duration-300 antialiased selection:bg-amber-500/20 selection:text-amber-700 dark:selection:text-amber-300">
+
+  <!-- =====================================================================
+       NAVIGATION HEADER
+       ===================================================================== -->
+  <header class="sticky top-0 z-40 backdrop-blur-xl bg-gallery-light/85 dark:bg-gallery-dark/85 border-b border-stone-200/80 dark:border-stone-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+      <!-- Brand / Photographer Identity -->
+      <a href="#top" class="flex items-center gap-3 group focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+          <i data-lucide="aperture" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <span id="navBrandTitle" class="font-serif text-lg sm:text-xl font-semibold tracking-tight block leading-none">AaravFrames</span>
+          <span class="font-mono text-[10px] uppercase tracking-widest text-stone-500 dark:text-stone-400">Visual Journal</span>
+        </div>
+      </a>
+
+      <!-- Center Navigation Links (Desktop) -->
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-stone-600 dark:text-stone-300">
+        <a href="#gallery-section" class="hover:text-stone-950 dark:hover:text-white transition-colors">Portfolio</a>
+        <a href="#gear-section" class="hover:text-stone-950 dark:hover:text-white transition-colors">DSLR &amp; Mobile Kit</a>
+        <a href="#about-section" class="hover:text-stone-950 dark:hover:text-white transition-colors">About</a>
+      </nav>
+
+      <!-- Right Controls: Theme Toggle + Exclusive Admin Portal Trigger -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Connection / Cloud Status Pill -->
+        <div id="syncStatusBadge" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono bg-stone-200/70 dark:bg-stone-800/80 text-stone-600 dark:text-stone-400">
+          <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          <span id="syncLabel">Live Studio</span>
+        </div>
+
+        <!-- Theme Switcher -->
+        <button id="themeToggleBtn" type="button" aria-label="Toggle color theme"
+          class="p-2.5 rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors">
+          <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+        </button>
+
+        <!-- Exclusive Admin Access Button -->
+        <button id="adminTriggerBtn" type="button"
+          class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium border transition-all shadow-sm bg-stone-900 text-white border-stone-900 hover:bg-stone-800 dark:bg-stone-100 dark:text-stone-900 dark:border-stone-100 dark:hover:bg-white">
+          <i id="adminLockIcon" data-lucide="lock" class="w-3.5 h-3.5"></i>
+          <span id="adminBtnText">Admin</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       HERO SECTION
+       ===================================================================== -->
+  <section id="top" class="relative pt-10 pb-12 sm:pt-16 sm:pb-16 overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <!-- Editorial Intro -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-300 text-xs font-mono">
+            <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+            <span>HOBBY PHOTOGRAPHY ARCHIVE // DSLR &amp; MOBILE</span>
+          </div>
+
+          <h1 id="heroHeadline" class="font-serif text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight leading-[1.1] text-stone-900 dark:text-white">
+            Chasing quiet light, raw human moments &amp; untamed trails.
+          </h1>
+
+          <p id="heroSubtitle" class="text-base sm:text-lg text-stone-600 dark:text-stone-400 max-w-2xl leading-relaxed">
+            A personal visual diary captured between heavy DSLR glass and pocket mobile lenses. Explore stories across candid streets, mountain adventures, miniature macro worlds, and human portraits.
+          </p>
+
+          <!-- Interactive Quick Stats & Jump -->
+          <div class="pt-2 flex flex-wrap items-center gap-6 sm:gap-8">
+            <div>
+              <div id="statTotalCount" class="font-serif text-2xl sm:text-3xl font-bold text-stone-900 dark:text-white">0</div>
+              <div class="font-mono text-[11px] uppercase tracking-wider text-stone-500">Curated Frames</div>
+            </div>
+            <div class="h-8 w-px bg-stone-200 dark:bg-stone-800"></div>
+            <div>
+              <div id="statDslrCount" class="font-serif text-2xl sm:text-3xl font-bold text-stone-900 dark:text-white">0</div>
+              <div class="font-mono text-[11px] uppercase tracking-wider text-stone-500">DSLR Captures</div>
+            </div>
+            <div class="h-8 w-px bg-stone-200 dark:bg-stone-800"></div>
+            <div>
+              <div id="statMobileCount" class="font-serif text-2xl sm:text-3xl font-bold text-stone-900 dark:text-white">0</div>
+              <div class="font-mono text-[11px] uppercase tracking-wider text-stone-500">Mobile Captures</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Featured Frame Card with Viewfinder HUD -->
+        <div class="lg:col-span-5">
+          <div id="featuredHeroCard" class="group relative rounded-3xl overflow-hidden bg-stone-200 dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800 shadow-2xl cursor-pointer">
+            <!-- Viewfinder Corner Reticles -->
+            <div class="pointer-events-none absolute inset-4 z-10 flex flex-col justify-between">
+              <div class="flex justify-between items-start">
+                <span class="w-4 h-4 border-t-2 border-l-2 border-white/70 rounded-tl-sm"></span>
+                <span class="px-2.5 py-0.5 rounded-full bg-black/50 backdrop-blur-md text-[10px] font-mono text-white uppercase tracking-widest">
+                  Featured Frame
+                </span>
+                <span class="w-4 h-4 border-t-2 border-r-2 border-white/70 rounded-tr-sm"></span>
+              </div>
+              <div class="flex justify-between items-end">
+                <span class="w-4 h-4 border-b-2 border-l-2 border-white/70 rounded-bl-sm"></span>
+                <span class="w-4 h-4 border-b-2 border-r-2 border-white/70 rounded-br-sm"></span>
+              </div>
+            </div>
+
+            <div class="aspect-[4/5] w-full overflow-hidden">
+              <img id="featuredHeroImg"
+                src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1000&q=85"
+                onerror="this.onerror=null;this.src='https://placehold.co/800x1000/1c1917/fafaf9?text=Featured+Photograph';"
+                alt="Featured photograph"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+            </div>
+
+            <!-- Bottom Metadata Scrim -->
+            <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-6 pt-16 text-white">
+              <div class="flex items-center gap-2 mb-1.5">
+                <span id="featuredHeroCategory" class="px-2 py-0.5 rounded-md bg-amber-500 text-stone-950 font-semibold text-[11px] uppercase tracking-wider">Adventures</span>
+                <span id="featuredHeroGear" class="px-2 py-0.5 rounded-md bg-white/15 backdrop-blur-md text-white font-mono text-[11px]">DSLR</span>
+              </div>
+              <h2 id="featuredHeroTitle" class="font-serif text-xl sm:text-2xl font-semibold">Mist Over Pine Valley</h2>
+              <p id="featuredHeroExif" class="font-mono text-xs text-stone-300 mt-1">35mm · f/2.8 · 1/640s · ISO 160</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       DUAL-AXIS INTERACTIVE FILTER BAR (GENRE + DSLR/MOBILE)
+       ===================================================================== -->
+  <section id="gallery-section" class="sticky top-16 sm:top-20 z-30 bg-gallery-light/95 dark:bg-gallery-dark/95 backdrop-blur-lg border-y border-stone-200/80 dark:border-stone-800/80 py-3.5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Axis 1: Photography Sections (Candid, Adventures, Macro, Human Subjects) -->
+        <div id="genreFilterContainer" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 lg:pb-0">
+          <!-- Populated dynamically via JS with counts -->
+        </div>
+
+        <!-- Axis 2: Gear Separation (All / DSLR / Mobile) + Search -->
+        <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5">
+          <!-- DSLR vs Mobile Segmented Control -->
+          <div class="inline-flex p-1 rounded-xl bg-stone-200/80 dark:bg-stone-900 border border-stone-300/60 dark:border-stone-800" role="group" aria-label="Filter by gear type">
+            <button type="button" data-gear="All" class="gear-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-white dark:bg-stone-800 text-stone-900 dark:text-white shadow-sm">
+              All Gear
+            </button>
+            <button type="button" data-gear="DSLR" class="gear-filter-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white">
+              <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+              <span>DSLR</span>
+            </button>
+            <button type="button" data-gear="Mobile" class="gear-filter-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white">
+              <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+              <span>Mobile</span>
+            </button>
+          </div>
+
+          <!-- Search Input -->
+          <div class="relative flex-1 sm:w-52">
+            <i data-lucide="search" class="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="searchInput" type="text" placeholder="Search title, lens, place..."
+              class="w-full pl-8 pr-3 py-1.5 rounded-xl text-xs bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-500/40" />
+          </div>
+
+          <!-- Layout Switcher (Masonry vs Editorial Feed) -->
+          <button id="layoutToggleBtn" type="button" title="Switch Gallery Layout"
+            class="p-2 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-stone-600 dark:text-stone-300 hover:text-stone-950 dark:hover:text-white transition-colors">
+            <i id="layoutIcon" data-lucide="layout-grid" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       MAIN PORTFOLIO GALLERY GRID
+       ===================================================================== -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 min-h-[50vh]">
+    <!-- Active Filter Summary Bar -->
+    <div class="flex items-center justify-between mb-6">
+      <p id="activeFilterSummary" class="text-xs sm:text-sm font-mono text-stone-500 dark:text-stone-400">
+        Showing all photographs
+      </p>
+      <button id="resetFiltersBtn" type="button" class="hidden text-xs font-medium text-amber-600 dark:text-amber-400 hover:underline">
+        Reset filters
+      </button>
+    </div>
+
+    <!-- Gallery Container -->
+    <div id="galleryContainer" class="masonry-grid">
+      <!-- Photo cards injected dynamically -->
+    </div>
+
+    <!-- Empty State -->
+    <div id="emptyGalleryState" class="hidden text-center py-20 px-4 rounded-3xl border border-dashed border-stone-300 dark:border-stone-800 bg-white/50 dark:bg-stone-900/30">
+      <div class="w-12 h-12 rounded-2xl bg-stone-200 dark:bg-stone-800 flex items-center justify-center mx-auto mb-4 text-stone-500">
+        <i data-lucide="image-off" class="w-6 h-6"></i>
+      </div>
+      <h3 class="font-serif text-xl font-semibold mb-1">No frames match this combination</h3>
+      <p class="text-sm text-stone-500 dark:text-stone-400 max-w-md mx-auto mb-5">
+        Try switching between DSLR and Mobile or selecting another photography section.
+      </p>
+      <button id="emptyResetBtn" type="button" class="px-4 py-2 rounded-xl bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 text-xs font-medium">
+        View Entire Collection
+      </button>
+    </div>
+  </main>
+
+  <!-- =====================================================================
+       GEAR SEPARATION SHOWCASE (DSLR KIT vs MOBILE SETUP)
+       ===================================================================== -->
+  <section id="gear-section" class="py-16 border-t border-stone-200/80 dark:border-stone-800/80 bg-stone-100/60 dark:bg-stone-950/60">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-2xl mb-10">
+        <span class="font-mono text-xs uppercase tracking-widest text-amber-600 dark:text-amber-400">Two Worlds of Capture</span>
+        <h2 class="font-serif text-3xl sm:text-4xl font-semibold mt-1">DSLR Precision &amp; Mobile Spontaneity</h2>
+        <p class="text-sm sm:text-base text-stone-600 dark:text-stone-400 mt-2">
+          Different moments call for different tools—deliberate optical depth on dedicated glass, or instinctive street framing in my pocket.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+        <!-- DSLR Card -->
+        <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-gallery-darkCard border border-stone-200/80 dark:border-stone-800 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-6">
+              <div class="w-12 h-12 rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                <i data-lucide="camera" class="w-6 h-6"></i>
+              </div>
+              <span class="font-mono text-xs px-3 py-1 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300">Primary Optics</span>
+            </div>
+            <h3 class="font-serif text-2xl font-semibold mb-2">DSLR &amp; Prime Glass</h3>
+            <p id="dslrKitDescription" class="text-sm text-stone-600 dark:text-stone-400 leading-relaxed mb-6">
+              Full-frame sensor paired with fast prime and macro lenses for shallow depth-of-field portraits, misty landscapes, and intricate textures.
+            </p>
+            <ul id="dslrKitList" class="space-y-2.5 text-sm font-mono text-stone-700 dark:text-stone-300 mb-6">
+              <!-- Populated dynamically -->
+            </ul>
+          </div>
+          <button type="button" onclick="quickFilterGear('DSLR')"
+            class="w-full py-3 px-4 rounded-xl bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 text-xs font-semibold tracking-wide uppercase hover:opacity-90 transition-opacity flex items-center justify-center gap-2">
+            <span>Explore DSLR Gallery</span>
+            <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Mobile Card -->
+        <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-gallery-darkCard border border-stone-200/80 dark:border-stone-800 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-6">
+              <div class="w-12 h-12 rounded-2xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center">
+                <i data-lucide="smartphone" class="w-6 h-6"></i>
+              </div>
+              <span class="font-mono text-xs px-3 py-1 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300">Everyday Carry</span>
+            </div>
+            <h3 class="font-serif text-2xl font-semibold mb-2">Mobile RAW &amp; Street</h3>
+            <p id="mobileKitDescription" class="text-sm text-stone-600 dark:text-stone-400 leading-relaxed mb-6">
+              The best camera is the one always within reach—shooting ProRAW candid street life, fleeting golden hours, and spontaneous hikes.
+            </p>
+            <ul id="mobileKitList" class="space-y-2.5 text-sm font-mono text-stone-700 dark:text-stone-300 mb-6">
+              <!-- Populated dynamically -->
+            </ul>
+          </div>
+          <button type="button" onclick="quickFilterGear('Mobile')"
+            class="w-full py-3 px-4 rounded-xl border border-stone-300 dark:border-stone-700 text-stone-900 dark:text-white text-xs font-semibold tracking-wide uppercase hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors flex items-center justify-center gap-2">
+            <span>Explore Mobile Gallery</span>
+            <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       ABOUT & FOOTER
+       ===================================================================== -->
+  <footer id="about-section" class="border-t border-stone-200/80 dark:border-stone-800/80 py-14">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+      <div class="max-w-xl space-y-3">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="aperture" class="w-5 h-5 text-amber-600 dark:text-amber-400"></i>
+          <span id="footerPhotographerName" class="font-serif text-xl font-semibold">Aarav Sharma — Hobby Photographer</span>
+        </div>
+        <p id="footerBioText" class="text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
+          Weekend explorer, observer of everyday human stories, and lover of natural light. Every photograph in this gallery is captured, edited, and curated by me.
+        </p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+        <button type="button" id="copyPortfolioLinkBtn"
+          class="px-4 py-2.5 rounded-xl border border-stone-300 dark:border-stone-700 text-xs font-medium hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors flex items-center gap-2">
+          <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+          <span>Share Portfolio Link</span>
+        </button>
+        <button type="button" onclick="openAdminModal()"
+          class="px-4 py-2.5 rounded-xl bg-stone-200/70 dark:bg-stone-800 text-xs font-mono text-stone-700 dark:text-stone-300 hover:bg-stone-300/70 dark:hover:bg-stone-700 transition-colors">
+          Owner Access (Shift+A)
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       INTERACTIVE LIGHTBOX MODAL (WITH EXIF LOUPE & TOUCH SWIPE)
+       ===================================================================== -->
+  <div id="lightboxModal" class="fixed inset-0 z-50 hidden bg-black/95 backdrop-blur-xl text-white flex flex-col">
+    <!-- Top Bar -->
+    <div class="flex items-center justify-between px-4 sm:px-8 py-4 border-b border-white/10">
+      <div class="flex items-center gap-3">
+        <span id="lbCounter" class="font-mono text-xs text-stone-400">1 / 12</span>
+        <span id="lbCategoryBadge" class="px-2.5 py-0.5 rounded-md bg-amber-500 text-stone-950 font-semibold text-xs">Candid</span>
+        <span id="lbGearBadge" class="px-2.5 py-0.5 rounded-md bg-white/10 font-mono text-xs">DSLR</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="lbShareBtn" type="button" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 transition-colors" title="Copy Frame Info">
+          <i data-lucide="share-2" class="w-4 h-4"></i>
+        </button>
+        <button id="lbCloseBtn" type="button" class="p-2.5 rounded-xl bg-white/10 hover:bg-red-500/80 transition-colors" title="Close (Esc)">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Center Stage (Swipeable) -->
+    <div id="lightboxStage" class="flex-1 grid grid-cols-1 lg:grid-cols-12 overflow-y-auto lg:overflow-hidden">
+      <!-- Image Viewport -->
+      <div class="lg:col-span-8 relative flex items-center justify-center p-4 sm:p-8 select-none">
+        <button id="lbPrevBtn" type="button" aria-label="Previous photograph"
+          class="absolute left-3 sm:left-6 z-10 p-3 rounded-full bg-black/60 hover:bg-white hover:text-black border border-white/15 transition-all">
+          <i data-lucide="chevron-left" class="w-5 h-5"></i>
+        </button>
+
+        <img id="lbImage" src="" alt=""
+          onerror="this.onerror=null;this.src='https://placehold.co/1200x800/18181b/fafaf9?text=Photograph+Preview';"
+          class="max-h-[60vh] lg:max-h-[80vh] w-auto max-w-full object-contain rounded-xl shadow-2xl transition-opacity duration-200" />
+
+        <button id="lbNextBtn" type="button" aria-label="Next photograph"
+          class="absolute right-3 sm:right-6 z-10 p-3 rounded-full bg-black/60 hover:bg-white hover:text-black border border-white/15 transition-all">
+          <i data-lucide="chevron-right" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- EXIF & Story Inspector Sidebar -->
+      <div class="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-white/10 bg-stone-950/90 p-6 sm:p-8 flex flex-col justify-between overflow-y-auto">
+        <div class="space-y-6">
+          <div>
+            <div class="flex items-center gap-2 text-xs font-mono text-stone-400 mb-2">
+              <i data-lucide="map-pin" class="w-3.5 h-3.5 text-amber-400"></i>
+              <span id="lbLocation">Bengaluru, India</span>
+              <span>•</span>
+              <span id="lbDate">Nov 2026</span>
+            </div>
+            <h2 id="lbTitle" class="font-serif text-2xl sm:text-3xl font-semibold text-white">Title</h2>
+          </div>
+
+          <p id="lbStory" class="text-sm text-stone-300 leading-relaxed">
+            Story behind the shot.
+          </p>
+
+          <!-- Technical EXIF Telemetry Grid -->
+          <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-[11px] uppercase tracking-wider text-stone-400">Camera &amp; Lens</span>
+              <span id="lbGearTypeTag" class="font-mono text-[11px] text-amber-400">DSLR</span>
+            </div>
+            <div id="lbCameraModel" class="font-mono text-sm font-medium text-white">Sony A7 IV • 35mm f/1.4</div>
+
+            <div class="grid grid-cols-4 gap-2 pt-2 border-t border-white/10 text-center">
+              <div class="p-2 rounded-xl bg-black/40">
+                <div class="text-[10px] font-mono text-stone-500">FOCAL</div>
+                <div id="lbFocal" class="font-mono text-xs text-stone-200 mt-0.5">35mm</div>
+              </div>
+              <div class="p-2 rounded-xl bg-black/40">
+                <div class="text-[10px] font-mono text-stone-500">APERTURE</div>
+                <div id="lbAperture" class="font-mono text-xs text-stone-200 mt-0.5">f/1.8</div>
+              </div>
+              <div class="p-2 rounded-xl bg-black/40">
+                <div class="text-[10px] font-mono text-stone-500">SHUTTER</div>
+                <div id="lbShutter" class="font-mono text-xs text-stone-200 mt-0.5">1/800s</div>
+              </div>
+              <div class="p-2 rounded-xl bg-black/40">
+                <div class="text-[10px] font-mono text-stone-500">ISO</div>
+                <div id="lbIso" class="font-mono text-xs text-stone-200 mt-0.5">100</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Visitor Appreciation Action -->
+        <div class="pt-6 mt-6 border-t border-white/10 flex items-center justify-between">
+          <button id="lbLikeBtn" type="button"
+            class="flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-white/10 hover:bg-rose-500/20 hover:text-rose-300 border border-white/10 transition-all text-sm font-medium">
+            <i data-lucide="heart" class="w-4 h-4 text-rose-400"></i>
+            <span>Appreciate Frame</span>
+            <span id="lbLikeCount" class="font-mono text-xs px-2 py-0.5 rounded-full bg-black/50">0</span>
+          </button>
+          <span class="text-[11px] font-mono text-stone-500 hidden sm:inline">Swipe or use ← → keys</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       EXCLUSIVE ADMIN ACCESS MODAL / CURATOR STUDIO
+       ===================================================================== -->
+  <div id="adminModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
+    <div class="w-full max-w-4xl max-h-[92vh] rounded-3xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-2xl flex flex-col overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between bg-stone-50 dark:bg-stone-950">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="font-serif text-lg sm:text-xl font-semibold">Curator Admin Studio</h2>
+            <p class="text-xs text-stone-500 font-mono">Exclusive Owner Access &amp; Portfolio Manager</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="adminLogoutBtn" type="button" class="hidden px-3 py-1.5 rounded-xl text-xs font-medium bg-red-500/10 text-red-600 dark:text-red-400 hover:bg-red-500/20">
+            Lock Session
+          </button>
+          <button id="closeAdminModalBtn" type="button" class="p-2 rounded-xl hover:bg-stone-200 dark:hover:bg-stone-800 transition-colors">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 1: ADMIN AUTHENTICATION GATE -->
+      <div id="adminLoginGate" class="p-6 sm:p-10 overflow-y-auto">
+        <div class="max-w-md mx-auto space-y-6">
+          <div class="text-center space-y-2">
+            <div class="w-14 h-14 rounded-2xl bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 flex items-center justify-center mx-auto shadow-lg">
+              <i data-lucide="key-round" class="w-7 h-7"></i>
+            </div>
+            <h3 class="font-serif text-2xl font-semibold">Verify Owner Identity</h3>
+            <p class="text-sm text-stone-500 dark:text-stone-400">
+              Enter your private curator passcode to upload photographs, organize DSLR/Mobile albums, or customize your portfolio.
+            </p>
+          </div>
+
+          <form id="adminPinForm" class="space-y-4">
+            <div>
+              <label for="adminPinInput" class="block text-xs font-mono uppercase tracking-wider text-stone-500 mb-1.5">Owner Passcode</label>
+              <input id="adminPinInput" type="password" required placeholder="Enter passcode..."
+                class="w-full px-4 py-3 rounded-xl bg-stone-100 dark:bg-stone-800 border border-stone-300 dark:border-stone-700 text-center font-mono text-lg tracking-widest focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              <p class="text-[11px] text-stone-500 mt-2 text-center">
+                Default demo passcode: <code class="px-1.5 py-0.5 rounded bg-stone-200 dark:bg-stone-800 font-mono font-semibold text-stone-800 dark:text-stone-200">2026</code> (You can change this inside Settings)
+              </p>
+            </div>
+            <button type="submit"
+              class="w-full py-3.5 rounded-xl bg-stone-900 dark:bg-amber-500 text-white dark:text-stone-950 font-semibold text-sm hover:opacity-95 transition-opacity shadow-md">
+              Unlock Curator Studio
+            </button>
+          </form>
+
+          <!-- Optional Firebase Email/Password Owner Sign-In (Active when deployed with Firebase Auth) -->
+          <div id="firebaseEmailAuthBox" class="pt-5 border-t border-stone-200 dark:border-stone-800 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono uppercase tracking-wider text-stone-400">Firebase Production Auth</span>
+              <span id="fbAuthStatusText" class="text-[11px] font-mono text-emerald-600 dark:text-emerald-400">Ready</span>
+            </div>
+            <p class="text-xs text-stone-500 dark:text-stone-400">
+              When hosted on Firebase, sign in with your registered Firebase Admin email so Firestore security rules authorize your writes.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input id="fbAdminEmail" type="email" placeholder="owner@yourdomain.com"
+                class="px-3 py-2 rounded-xl text-xs bg-stone-100 dark:bg-stone-800 border border-stone-300 dark:border-stone-700" />
+              <input id="fbAdminPassword" type="password" placeholder="Firebase password"
+                class="px-3 py-2 rounded-xl text-xs bg-stone-100 dark:bg-stone-800 border border-stone-300 dark:border-stone-700" />
+            </div>
+            <button id="fbAdminSignInBtn" type="button"
+              class="w-full py-2.5 rounded-xl border border-stone-300 dark:border-stone-700 text-xs font-medium hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors">
+              Sign In via Firebase Auth
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2: UNLOCKED ADMIN WORKSPACE -->
+      <div id="adminWorkspace" class="hidden flex-1 flex flex-col overflow-hidden">
+        <!-- Admin Tabs -->
+        <div class="px-6 pt-3 border-b border-stone-200 dark:border-stone-800 flex items-center gap-2 overflow-x-auto no-scrollbar bg-stone-50/50 dark:bg-stone-950/50">
+          <button type="button" data-admin-tab="upload" class="admin-tab-btn px-4 py-2.5 text-xs font-semibold border-b-2 border-amber-500 text-amber-600 dark:text-amber-400 whitespace-nowrap">
+            + Publish Photograph
+          </button>
+          <button type="button" data-admin-tab="manage" class="admin-tab-btn px-4 py-2.5 text-xs font-medium border-b-2 border-transparent text-stone-500 hover:text-stone-900 dark:hover:text-white whitespace-nowrap">
+            Manage Gallery (<span id="adminPhotoCount">0</span>)
+          </button>
+          <button type="button" data-admin-tab="profile" class="admin-tab-btn px-4 py-2.5 text-xs font-medium border-b-2 border-transparent text-stone-500 hover:text-stone-900 dark:hover:text-white whitespace-nowrap">
+            Profile, Gear &amp; Passcode
+          </button>
+          <button type="button" data-admin-tab="firebase" class="admin-tab-btn px-4 py-2.5 text-xs font-medium border-b-2 border-transparent text-stone-500 hover:text-stone-900 dark:hover:text-white whitespace-nowrap">
+            Firebase Hosting Guide
+          </button>
+        </div>
+
+        <!-- Tab Content Body -->
+        <div class="p-6 overflow-y-auto flex-1 space-y-6">
+
+          <!-- TAB A: UPLOAD / EDIT PHOTOGRAPH -->
+          <form id="photoEditorForm" class="admin-panel space-y-5">
+            <input type="hidden" id="editPhotoId" value="" />
+            <div class="flex items-center justify-between">
+              <h3 id="photoFormHeading" class="font-serif text-xl font-semibold">Add New Photograph to Portfolio</h3>
+              <button type="button" id="cancelEditPhotoBtn" class="hidden text-xs text-stone-500 hover:underline">Cancel Editing</button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+              <!-- Left: Image Upload / URL & Live Preview -->
+              <div class="md:col-span-5 space-y-3">
+                <label class="block text-xs font-mono uppercase tracking-wider text-stone-500">Photograph Source</label>
+
+                <div id="uploadDropZone"
+                  class="relative aspect-[4/3] rounded-2xl border-2 border-dashed border-stone-300 dark:border-stone-700 bg-stone-100 dark:bg-stone-800/60 overflow-hidden flex flex-col items-center justify-center text-center p-4 cursor-pointer hover:border-amber-500 transition-colors">
+                  <img id="uploadPreviewImg" src="" alt="Preview" class="hidden absolute inset-0 w-full h-full object-cover" />
+                  <div id="uploadPlaceholder" class="space-y-2 pointer-events-none">
+                    <i data-lucide="upload-cloud" class="w-8 h-8 mx-auto text-stone-400"></i>
+                    <p class="text-xs font-medium">Click to select photo from device</p>
+                    <p class="text-[11px] text-stone-500">Auto-optimized for fast web &amp; cloud storage</p>
+                  </div>
+                  <input id="photoFileInput" type="file" accept="image/*" class="hidden" />
+                </div>
+
+                <div>
+                  <label for="photoUrlInput" class="block text-[11px] font-mono text-stone-500 mb-1">Or paste direct Image URL</label>
+                  <input id="photoUrlInput" type="url" placeholder="https://..."
+                    class="w-full px-3 py-2 rounded-xl text-xs bg-stone-100 dark:bg-stone-800 border border-stone-300 dark:border-stone-700 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                </div>
+              </div>
+
+              <!-- Right: Categorization, Gear & EXIF Details -->
+              <div class="md:col-span-7 space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-medium mb-1">Title *</label>
+                    <input id="photoTitleInput" type="text" required placeholder="e.g., Golden Hour Rickshaw"
+                      class="w-full px-3.5 py-2 rounded-xl text-sm bg-stone-100 dark:bg-stone-800 border border-stone-300 dark:border-stone-700" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium mb-1">Location</label>
+                    <input id="photoLocationInput" type="text" placeholder="e.g., Munnar, Kerala"
+                      class="w-full px-3.5 py-2 rounded-xl text-sm bg-stone-100 dark:bg-stone-800 border border-stone-300 dark:border-stone-700" />
+                  </div>
+                </div>
+
+                <!-- Genre & Gear Separation Selectors -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-medium mb-1">Photography Section *</label>
+                    <select id="photoCategoryInput"
+                      class="w-full px-3.5 py-2 rounded-xl text-sm bg-stone-100 dark:bg-stone-800 border border-stone-300 dark:border-stone-700">
+                      <option value="Candid">Candid</option>
+                      <option value="Adventures">Adventures</option>
+                      <option value="Macro">Macro</option>
+                      <option value="Human Subjects">Human Subjects</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium mb-1">Capture Gear *</label>
+                    <select id="photoGearInput"
+                      class="w-full px-3.5 py-2 rounded-xl text-sm bg-stone-100 dark:bg-stone-800 border border-stone-300 dark:border-stone-700">
+                      <option value="DSLR">DSLR</option>
+                      <option value="Mobile">Mobile</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- Camera Model & EXIF -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-medium mb-1">Camera / Phone &amp; Lens</label>
+                    <input id="photoCameraInput" type="text" placeholder="e.g., Nikon D750 • 50mm f/1.8"
+                      class="w-full px-3.5 py-2 rounded-xl text-xs font-mono bg-stone-100 dark:bg-stone-800 border border-stone-300 dark:border-stone-700" />
+                  </div>
+                  <div class="grid grid-cols-4 gap-1.5">
+                    <div>
+                      <label class="block text-[10px] font-mono text-stone-500 mb-1">Focal</label>
+                      <input id="photoFocalInput" type="text" placeholder="50mm"
+                        class="w-full px-2 py-2 rounded-xl text-xs font-mono bg-stone-100 dark:bg-stone-800 border border-stone-300 dark:border-stone-700" />
+                    </div>
+                    <div>
+                      <label class="block text-[10px] font-mono text-stone-500 mb-1">Aperture</label>
+                      <input id="photoApertureInput" type="text" placeholder="f/1.8"
+                        class="w-full px-2 py-2 rounded-xl text-xs font-mono bg-stone-100 dark:bg-stone-800 border border-stone-300 dark:border-stone-700" />
+                    </div>
+                    <div>
+                      <label class="block text-[10px] font-mono text-stone-500 mb-1">Shutter</label>
+                      <input id="photoShutterInput" type="text" placeholder="1/500s"
+                        class="w-full px-2 py-2 rounded-xl text-xs font-mono bg-stone-100 dark:bg-stone-800 border border-stone-300 dark:border-stone-700" />
+                    </div>
+                    <div>
+                      <label class="block text-[10px] font-mono text-stone-500 mb-1">ISO</label>
+                      <input id="photoIsoInput" type="text" placeholder="200"
+                        class="w-full px-2 py-2 rounded-xl text-xs font-mono bg-stone-100 dark:bg-stone-800 border border-stone-300 dark:border-stone-700" />
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-medium mb-1">Behind the Frame (Story / Notes)</label>
+                  <textarea id="photoStoryInput" rows="2" placeholder="Share the mood, lighting conditions, or story behind this capture..."
+                    class="w-full px-3.5 py-2 rounded-xl text-sm bg-stone-100 dark:bg-stone-800 border border-stone-300 dark:border-stone-700"></textarea>
+                </div>
+
+                <div class="flex items-center justify-between pt-1">
+                  <label class="inline-flex items-center gap-2 text-xs font-medium cursor-pointer">
+                    <input id="photoFeaturedInput" type="checkbox" class="rounded text-amber-500 focus:ring-amber-500" />
+                    <span>Set as Hero Featured Photograph</span>
+                  </label>
+
+                  <button type="submit" id="savePhotoSubmitBtn"
+                    class="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-950 font-semibold text-xs uppercase tracking-wider shadow-md transition-colors">
+                    Publish Frame
+                  </button>
+                </div>
+              </div>
+            </div>
+          </form>
+
+          <!-- TAB B: MANAGE EXISTING PHOTOGRAPHS -->
+          <div id="adminManagePanel" class="admin-panel hidden space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <h3 class="font-serif text-xl font-semibold">Manage Published Frames</h3>
+              <input id="adminManageSearch" type="text" placeholder="Filter your uploads..."
+                class="px-3 py-1.5 rounded-xl text-xs bg-stone-100 dark:bg-stone-800 border border-stone-300 dark:border-stone-700 sm:w-56" />
+            </div>
+            <div id="adminPhotosList" class="divide-y divide-stone-200 dark:divide-stone-800 border border-stone-200 dark:border-stone-800 rounded-2xl overflow-hidden">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- TAB C: PROFILE, GEAR & PASSCODE SETTINGS -->
+          <form id="adminSettingsForm" class="admin-panel hidden space-y-5">
+            <h3 class="font-serif text-xl font-semibold">Portfolio Identity, Gear Lists &amp; Security</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-medium mb-1">Brand / Studio Name</label>
+                <input id="setBrandTitle" type="text" class="w-full px-3.5 py-2 rounded-xl text-sm bg-stone-100 dark:bg-stone-800 border border-stone-300 dark:border-stone-700" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium mb-1">Photographer Name &amp; Title</label>
+                <input id="setPhotographerName" type="text" class="w-full px-3.5 py-2 rounded-xl text-sm bg-stone-100 dark:bg-stone-800 border border-stone-300 dark:border-stone-700" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-medium mb-1">Hero Headline</label>
+                <input id="setHeroHeadline" type="text" class="w-full px-3.5 py-2 rounded-xl text-sm bg-stone-100 dark:bg-stone-800 border border-stone-300 dark:border-stone-700" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-medium mb-1">About Bio</label>
+                <textarea id="setBioText" rows="2" class="w-full px-3.5 py-2 rounded-xl text-sm bg-stone-100 dark:bg-stone-800 border border-stone-300 dark:border-stone-700"></textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-medium mb-1">DSLR Gear Items (one per line)</label>
+                <textarea id="setDslrGear" rows="3" class="w-full px-3.5 py-2 rounded-xl text-xs font-mono bg-stone-100 dark:bg-stone-800 border border-stone-300 dark:border-stone-700"></textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-medium mb-1">Mobile Gear Items (one per line)</label>
+                <textarea id="setMobileGear" rows="3" class="w-full px-3.5 py-2 rounded-xl text-xs font-mono bg-stone-100 dark:bg-stone-800 border border-stone-300 dark:border-stone-700"></textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-medium mb-1">Update Admin Passcode</label>
+                <input id="setAdminPin" type="text" class="w-full px-3.5 py-2 rounded-xl text-sm font-mono bg-stone-100 dark:bg-stone-800 border border-stone-300 dark:border-stone-700" />
+              </div>
+            </div>
+            <div class="flex justify-end">
+              <button type="submit" class="px-6 py-2.5 rounded-xl bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 text-xs font-semibold uppercase tracking-wider">
+                Save Portfolio Settings
+              </button>
+            </div>
+          </form>
+
+          <!-- TAB D: FIREBASE HOSTING & SECURITY RULES BLUEPRINT -->
+          <div id="adminFirebasePanel" class="admin-panel hidden space-y-4 text-sm">
+            <h3 class="font-serif text-xl font-semibold">Deploy to Firebase Hosting &amp; Lock Down Admin Access</h3>
+            <p class="text-stone-600 dark:text-stone-400 text-xs leading-relaxed">
+              This single-file application is ready for <strong>Firebase Hosting</strong>, <strong>Cloud Firestore</strong>, and <strong>Firebase Authentication</strong>. Follow these 3 quick steps when publishing to your custom domain:
+            </p>
+            <div class="p-4 rounded-2xl bg-stone-100 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 font-mono text-xs space-y-2 overflow-x-auto">
+              <div class="text-amber-600 dark:text-amber-400 font-semibold">// 1. Deploy via Firebase CLI</div>
+              <pre class="text-stone-700 dark:text-stone-300">npm install -g firebase-tools
+firebase login
+firebase init hosting   # Choose 'public' folder &amp; single-page rewrite: No
+# Place this index.html inside public/index.html
+firebase deploy --only hosting</pre>
+            </div>
+            <div class="p-4 rounded-2xl bg-stone-100 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 font-mono text-xs space-y-2 overflow-x-auto">
+              <div class="text-amber-600 dark:text-amber-400 font-semibold">// 2. Firestore Security Rules (Exclusive Write Access for You)</div>
+              <pre class="text-stone-700 dark:text-stone-300">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /artifacts/{appId}/public/data/photographs/{docId} {
+      allow read: if true;
+      allow create, delete: if request.auth != null
+                            &amp;&amp; request.auth.token.email == "YOUR_ADMIN_EMAIL@gmail.com";
+      allow update: if request.auth != null;
+    }
+  }
+}</pre>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       CUSTOM CONFIRMATION MODAL (NO NATIVE confirm() / alert())
+       ===================================================================== -->
+  <div id="confirmDialog" class="fixed inset-0 z-[60] hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 p-6 shadow-2xl space-y-4">
+      <h4 id="confirmTitle" class="font-serif text-lg font-semibold">Confirm Action</h4>
+      <p id="confirmMessage" class="text-sm text-stone-600 dark:text-stone-400">Are you sure you want to proceed?</p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="confirmCancelBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-medium bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700">
+          Cancel
+        </button>
+        <button id="confirmAcceptBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-red-600 text-white hover:bg-red-700">
+          Delete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       TOAST NOTIFICATION CONTAINER
+       ===================================================================== -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- =====================================================================
+       APPLICATION LOGIC + FIREBASE FIRESTORE & AUTH INTEGRATION
+       ===================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInAnonymously,
+      signInWithCustomToken,
+      signInWithEmailAndPassword,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      collection
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // -----------------------------------------------------------------------
+    // 1. OPTIONAL SELF-HOSTED FIREBASE CONFIG (Paste yours here when deploying)
+    // -----------------------------------------------------------------------
+    const SELF_HOSTED_FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBLlVxISqTHtcv9MHjUAFFnGoN2b4kGb20",
+  authDomain: "framely-2250c.firebaseapp.com",
+  projectId: "framely-2250c",
+  storageBucket: "framely-2250c.firebasestorage.app",
+  messagingSenderId: "436444655661",
+  appId: "1:436444655661:web:44ce1fa311c33ffbf608a4",
+  measurementId: "G-GVR7BWDM7J"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);;
+    /* Example when deploying to your own Firebase Hosting project:
+    const SELF_HOSTED_FIREBASE_CONFIG = {
+      apiKey: "AIzaSy...",
+      authDomain: "your-project.firebaseapp.com",
+      projectId: "your-project",
+      storageBucket: "your-project.appspot.com",
+      messagingSenderId: "123456789",
+      appId: "1:123456789:web:abcdef"
+    };
+    */
+
+    const appId = typeof __app_id !== "undefined" ? __app_id : "hobby-photo-portfolio";
+    let firebaseConfig = null;
+    try {
+      if (typeof __firebase_config !== "undefined" && __firebase_config) {
+        firebaseConfig = JSON.parse(__firebase_config);
+      } else if (SELF_HOSTED_FIREBASE_CONFIG) {
+        firebaseConfig = SELF_HOSTED_FIREBASE_CONFIG;
+      }
+    } catch (err) {
+      console.warn("Firebase config parse skipped, running in local studio mode.", err);
+    }
+
+    // -----------------------------------------------------------------------
+    // 2. CURATED STARTER PORTFOLIO DATA (Across all 4 genres & DSLR/Mobile)
+    // -----------------------------------------------------------------------
+    const STARTER_PHOTOS = [
+      {
+        id: "frame-01",
+        title: "Mist Over Pine Valley",
+        category: "Adventures",
+        gear: "DSLR",
+        camera: "Nikon D750 • 35mm f/1.8G",
+        focal: "35mm",
+        aperture: "f/2.8",
+        shutter: "1/640s",
+        iso: "160",
+        location: "Coorg Highlands, India",
+        date: "Nov 2026",
+        story: "Woke up at 4:45 AM before the valley fog lifted. Shooting through a break in the eucalyptus canopy revealed layers of blue ridges.",
+        imageUrl: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1000&q=85",
+        likes: 42,
+        featured: true,
+        createdAt: 1733300008000
+      },
+      {
+        id: "frame-02",
+        title: "Chai & Morning Newspaper",
+        category: "Candid",
+        gear: "Mobile",
+        camera: "iPhone 16 Pro • ProRAW 48mm",
+        focal: "48mm",
+        aperture: "f/1.78",
+        shutter: "1/250s",
+        iso: "125",
+        location: "Malleshwaram, Bengaluru",
+        date: "Oct 2026",
+        story: "Caught completely unposed at a corner tea stall just as warm sunlight bounced off the opposite wall onto the steam rising from his glass.",
+        imageUrl: "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=900&q=85",
+        likes: 37,
+        featured: false,
+        createdAt: 1733300007000
+      },
+      {
+        id: "frame-03",
+        title: "Dewdrop Architecture on Fern",
+        category: "Macro",
+        gear: "DSLR",
+        camera: "Nikon D750 • 105mm f/2.8 Macro",
+        focal: "105mm",
+        aperture: "f/5.6",
+        shutter: "1/200s",
+        iso: "400",
+        location: "Lalbagh Botanical Garden",
+        date: "Oct 2026",
+        story: "After an overnight monsoon shower, each microscopic water bead acted like an inverted wide-angle lens reflecting the surrounding trees.",
+        imageUrl: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=900&q=85",
+        likes: 51,
+        featured: false,
+        createdAt: 1733300006000
+      },
+      {
+        id: "frame-04",
+        title: "Lines of Wisdom",
+        category: "Human Subjects",
+        gear: "DSLR",
+        camera: "Nikon D750 • 85mm f/1.8G",
+        focal: "85mm",
+        aperture: "f/2.0",
+        shutter: "1/400s",
+        iso: "200",
+        location: "Old Mysuru Market",
+        date: "Sep 2026",
+        story: "After a ten-minute conversation about his forty years crafting brass lamps, he agreed to a single natural-light portrait in his doorway.",
+        imageUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=900&q=85",
+        likes: 64,
+        featured: false,
+        createdAt: 1733300005000
+      },
+      {
+        id: "frame-05",
+        title: "Monsoon Commute Reflections",
+        category: "Candid",
+        gear: "Mobile",
+        camera: "Pixel 9 Pro • 24mm Main",
+        focal: "24mm",
+        aperture: "f/1.68",
+        shutter: "1/120s",
+        iso: "320",
+        location: "MG Road, Bengaluru",
+        date: "Sep 2026",
+        story: "Shot from hip level beside a rain puddle right as neon shop signs smeared across the wet asphalt.",
+        imageUrl: "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=900&q=85",
+        likes: 29,
+        featured: false,
+        createdAt: 1733300004000
+      },
+      {
+        id: "frame-06",
+        title: "Ridge Walk Above the Clouds",
+        category: "Adventures",
+        gear: "Mobile",
+        camera: "iPhone 16 Pro • 13mm Ultra-Wide",
+        focal: "13mm",
+        aperture: "f/2.2",
+        shutter: "1/1800s",
+        iso: "64",
+        location: "Kudremukh Peak Trail",
+        date: "Aug 2026",
+        story: "Too steep to unpack the heavy camera bag—pulled out my phone mid-ascent as wind pushed clouds straight over the grassy ridge.",
+        imageUrl: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=85",
+        likes: 48,
+        featured: false,
+        createdAt: 1733300003000
+      },
+      {
+        id: "frame-07",
+        title: "Amber Pollen & Hoverfly",
+        category: "Macro",
+        gear: "Mobile",
+        camera: "iPhone 16 Pro • Macro Mode + Clip Lens",
+        focal: "24mm",
+        aperture: "f/1.78",
+        shutter: "1/500s",
+        iso: "100",
+        location: "Home Balcony Garden",
+        date: "Aug 2026",
+        story: "Holding my breath to keep focus steady millimeters away from a marigold bloom in midday sun.",
+        imageUrl: "https://images.unsplash.com/photo-1470058869958-2a77ade41c02?auto=format&fit=crop&w=900&q=85",
+        likes: 33,
+        featured: false,
+        createdAt: 1733300002000
+      },
+      {
+        id: "frame-08",
+        title: "Quiet Rehearsal Backstage",
+        category: "Human Subjects",
+        gear: "DSLR",
+        camera: "Nikon D750 • 50mm f/1.4",
+        focal: "50mm",
+        aperture: "f/1.6",
+        shutter: "1/320s",
+        iso: "800",
+        location: "Ranga Shankara Theatre",
+        date: "Jul 2026",
+        story: "A single warm tungsten bulb illuminated the performer reviewing lines minutes before curtain call.",
+        imageUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=900&q=85",
+        likes: 57,
+        featured: false,
+        createdAt: 1733300001000
+      }
+    ];
+
+    // -----------------------------------------------------------------------
+    // 3. IN-MEMORY APPLICATION STATE (NO localStorage USED)
+    // -----------------------------------------------------------------------
+    const state = {
+      photos: [...STARTER_PHOTOS],
+      profile: {
+        brandTitle: "AaravFrames",
+        photographerName: "Aarav Sharma — Hobby Photographer",
+        heroHeadline: "Chasing quiet light, raw human moments & untamed trails.",
+        bioText: "Weekend explorer, observer of everyday human stories, and lover of natural light. Every photograph in this gallery is captured, edited, and curated by me.",
+        dslrGear: [
+          "Nikon D750 Full-Frame Body",
+          "Nikkor 35mm f/1.8G ED (Street & Travel)",
+          "Nikkor 85mm f/1.8G (Human Subjects)",
+          "105mm f/2.8 VR Micro (Macro Details)"
+        ],
+        mobileGear: [
+          "iPhone 16 Pro (48MP ProRAW)",
+          "24mm Main & 48mm Telephoto Framing",
+          "Clip-on 15x Macro Optic",
+          "Lightroom Mobile Custom Film Profiles"
+        ],
+        adminPin: "2026"
+      },
+      filters: {
+        category: "All", // All | Candid | Adventures | Macro | Human Subjects
+        gear: "All",     // All | DSLR | Mobile
+        search: ""
+      },
+      layout: "masonry", // masonry | stream
+      lightboxIndex: -1,
+      filteredPhotos: [],
+      likedIds: new Set(),
+      isAdminAuthenticated: false,
+      firebaseUser: null,
+      db: null,
+      auth: null,
+      isCloudConnected: false,
+      uploadedDataUrl: ""
+    };
+
+    const CATEGORIES = ["All", "Candid", "Adventures", "Macro", "Human Subjects"];
+
+    // -----------------------------------------------------------------------
+    // 4. DOM ELEMENT REFERENCES
+    // -----------------------------------------------------------------------
+    const els = {
+      genreFilterContainer: document.getElementById("genreFilterContainer"),
+      gearFilterBtns: document.querySelectorAll(".gear-filter-btn"),
+      searchInput: document.getElementById("searchInput"),
+      layoutToggleBtn: document.getElementById("layoutToggleBtn"),
+      layoutIcon: document.getElementById("layoutIcon"),
+      galleryContainer: document.getElementById("galleryContainer"),
+      emptyGalleryState: document.getElementById("emptyGalleryState"),
+      activeFilterSummary: document.getElementById("activeFilterSummary"),
+      resetFiltersBtn: document.getElementById("resetFiltersBtn"),
+      emptyResetBtn: document.getElementById("emptyResetBtn"),
+
+      // Stats & Hero
+      statTotalCount: document.getElementById("statTotalCount"),
+      statDslrCount: document.getElementById("statDslrCount"),
+      statMobileCount: document.getElementById("statMobileCount"),
+      featuredHeroCard: document.getElementById("featuredHeroCard"),
+      featuredHeroImg: document.getElementById("featuredHeroImg"),
+      featuredHeroCategory: document.getElementById("featuredHeroCategory"),
+      featuredHeroGear: document.getElementById("featuredHeroGear"),
+      featuredHeroTitle: document.getElementById("featuredHeroTitle"),
+      featuredHeroExif: document.getElementById("featuredHeroExif"),
+
+      // Profile & Gear DOM
+      navBrandTitle: document.getElementById("navBrandTitle"),
+      heroHeadline: document.getElementById("heroHeadline"),
+      footerPhotographerName: document.getElementById("footerPhotographerName"),
+      footerBioText: document.getElementById("footerBioText"),
+      dslrKitList: document.getElementById("dslrKitList"),
+      mobileKitList: document.getElementById("mobileKitList"),
+
+      // Lightbox
+      lightboxModal: document.getElementById("lightboxModal"),
+      lightboxStage: document.getElementById("lightboxStage"),
+      lbCounter: document.getElementById("lbCounter"),
+      lbCategoryBadge: document.getElementById("lbCategoryBadge"),
+      lbGearBadge: document.getElementById("lbGearBadge"),
+      lbImage: document.getElementById("lbImage"),
+      lbLocation: document.getElementById("lbLocation"),
+      lbDate: document.getElementById("lbDate"),
+      lbTitle: document.getElementById("lbTitle"),
+      lbStory: document.getElementById("lbStory"),
+      lbGearTypeTag: document.getElementById("lbGearTypeTag"),
+      lbCameraModel: document.getElementById("lbCameraModel"),
+      lbFocal: document.getElementById("lbFocal"),
+      lbAperture: document.getElementById("lbAperture"),
+      lbShutter: document.getElementById("lbShutter"),
+      lbIso: document.getElementById("lbIso"),
+      lbLikeBtn: document.getElementById("lbLikeBtn"),
+      lbLikeCount: document.getElementById("lbLikeCount"),
+      lbPrevBtn: document.getElementById("lbPrevBtn"),
+      lbNextBtn: document.getElementById("lbNextBtn"),
+      lbCloseBtn: document.getElementById("lbCloseBtn"),
+      lbShareBtn: document.getElementById("lbShareBtn"),
+
+      // Admin Modal
+      adminTriggerBtn: document.getElementById("adminTriggerBtn"),
+      adminLockIcon: document.getElementById("adminLockIcon"),
+      adminBtnText: document.getElementById("adminBtnText"),
+      adminModal: document.getElementById("adminModal"),
+      closeAdminModalBtn: document.getElementById("closeAdminModalBtn"),
+      adminLogoutBtn: document.getElementById("adminLogoutBtn"),
+      adminLoginGate: document.getElementById("adminLoginGate"),
+      adminPinForm: document.getElementById("adminPinForm"),
+      adminPinInput: document.getElementById("adminPinInput"),
+      adminWorkspace: document.getElementById("adminWorkspace"),
+      adminPhotoCount: document.getElementById("adminPhotoCount"),
+      adminPhotosList: document.getElementById("adminPhotosList"),
+      adminManageSearch: document.getElementById("adminManageSearch"),
+
+      // Photo Form
+      photoEditorForm: document.getElementById("photoEditorForm"),
+      editPhotoId: document.getElementById("editPhotoId"),
+      photoFormHeading: document.getElementById("photoFormHeading"),
+      cancelEditPhotoBtn: document.getElementById("cancelEditPhotoBtn"),
+      uploadDropZone: document.getElementById("uploadDropZone"),
+      photoFileInput: document.getElementById("photoFileInput"),
+      uploadPreviewImg: document.getElementById("uploadPreviewImg"),
+      uploadPlaceholder: document.getElementById("uploadPlaceholder"),
+      photoUrlInput: document.getElementById("photoUrlInput"),
+      photoTitleInput: document.getElementById("photoTitleInput"),
+      photoLocationInput: document.getElementById("photoLocationInput"),
+      photoCategoryInput: document.getElementById("photoCategoryInput"),
+      photoGearInput: document.getElementById("photoGearInput"),
+      photoCameraInput: document.getElementById("photoCameraInput"),
+      photoFocalInput: document.getElementById("photoFocalInput"),
+      photoApertureInput: document.getElementById("photoApertureInput"),
+      photoShutterInput: document.getElementById("photoShutterInput"),
+      photoIsoInput: document.getElementById("photoIsoInput"),
+      photoStoryInput: document.getElementById("photoStoryInput"),
+      photoFeaturedInput: document.getElementById("photoFeaturedInput"),
+      savePhotoSubmitBtn: document.getElementById("savePhotoSubmitBtn"),
+
+      // Settings Form
+      adminSettingsForm: document.getElementById("adminSettingsForm"),
+      setBrandTitle: document.getElementById("setBrandTitle"),
+      setPhotographerName: document.getElementById("setPhotographerName"),
+      setHeroHeadline: document.getElementById("setHeroHeadline"),
+      setBioText: document.getElementById("setBioText"),
+      setDslrGear: document.getElementById("setDslrGear"),
+      setMobileGear: document.getElementById("setMobileGear"),
+      setAdminPin: document.getElementById("setAdminPin")
+    };
+
+    // -----------------------------------------------------------------------
+    // 5. TOAST & CUSTOM CONFIRMATION HELPERS
+    // -----------------------------------------------------------------------
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      const colors = {
+        success: "bg-emerald-600 text-white",
+        error: "bg-red-600 text-white",
+        info: "bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900"
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-xl text-xs font-medium flex items-center gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(8px)";
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function copyTextToClipboard(text, successMsg = "Copied to clipboard!") {
+      const tempInput = document.createElement("textarea");
+      tempInput.value = text;
+      tempInput.style.position = "fixed";
+      tempInput.style.opacity = "0";
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand("copy");
+        showToast(successMsg, "success");
+      } catch (err) {
+        showToast("Unable to copy text", "error");
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      const dialog = document.getElementById("confirmDialog");
+      document.getElementById("confirmTitle").textContent = title;
+      document.getElementById("confirmMessage").textContent = message;
+      dialog.classList.remove("hidden");
+
+      const cancelBtn = document.getElementById("confirmCancelBtn");
+      const acceptBtn = document.getElementById("confirmAcceptBtn");
+
+      const cleanup = () => {
+        dialog.classList.add("hidden");
+        cancelBtn.onclick = null;
+        acceptBtn.onclick = null;
+      };
+
+      cancelBtn.onclick = cleanup;
+      acceptBtn.onclick = () => {
+        cleanup();
+        onConfirm();
+      };
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. FIREBASE INITIALIZATION & REAL-TIME SYNC (FOLLOWING ALL 3 RULES)
+    // -----------------------------------------------------------------------
+    async function initFirebaseSync() {
+      if (!firebaseConfig) {
+        document.getElementById("syncLabel").textContent = "Portfolio Ready";
+        return;
+      }
+
+      try {
+        const app = initializeApp(firebaseConfig);
+        state.auth = getAuth(app);
+        state.db = getFirestore(app);
+
+        // RULE 3: Authenticate FIRST before attaching any Firestore listeners
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          await signInWithCustomToken(state.auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(state.auth);
+        }
+
+        onAuthStateChanged(state.auth, (user) => {
+          state.firebaseUser = user;
+          if (!user) return; // Guard Firestore operations
+
+          state.isCloudConnected = true;
+          document.getElementById("syncLabel").textContent = "Cloud Synced";
+
+          // RULE 1: Strict path /artifacts/{appId}/public/data/{collectionName}
+          // RULE 2: Simple collection query without orderBy/where/limit
+          const photosCol = collection(state.db, "artifacts", appId, "public", "data", "photographs");
+          onSnapshot(
+            photosCol,
+            (snapshot) => {
+              if (!snapshot.empty) {
+                const cloudPhotos = [];
+                snapshot.forEach((docSnap) => {
+                  cloudPhotos.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                // Sort in JavaScript memory (newest first)
+                cloudPhotos.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                state.photos = cloudPhotos;
+                renderAll();
+              } else {
+                // Seed initial starter photos to Firestore if collection is empty
+                STARTER_PHOTOS.forEach(async (item) => {
+                  if (!state.firebaseUser) return;
+                  await setDoc(doc(state.db, "artifacts", appId, "public", "data", "photographs", item.id), item);
+                });
+              }
+            },
+            (error) => {
+              console.warn("Firestore snapshot notice:", error.message);
+            }
+          );
+
+          // Listen to profile settings document
+          const profileDocRef = doc(state.db, "artifacts", appId, "public", "data", "settings", "portfolioProfile");
+          onSnapshot(
+            profileDocRef,
+            (docSnap) => {
+              if (docSnap.exists()) {
+                state.profile = { ...state.profile, ...docSnap.data() };
+                renderProfileAndGear();
+              }
+            },
+            (error) => {
+              console.warn("Profile snapshot notice:", error.message);
+            }
+          );
+        });
+      } catch (err) {
+        console.warn("Running in standalone mode:", err);
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. RENDERING ENGINE (STATS, HERO, FILTERS, GALLERY, PROFILE)
+    // -----------------------------------------------------------------------
+    function renderProfileAndGear() {
+      els.navBrandTitle.textContent = state.profile.brandTitle;
+      els.heroHeadline.textContent = state.profile.heroHeadline;
+      els.footerPhotographerName.textContent = state.profile.photographerName;
+      els.footerBioText.textContent = state.profile.bioText;
+
+      els.dslrKitList.innerHTML = state.profile.dslrGear
+        .map(item => `<li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span>${escapeHtml(item)}</span></li>`)
+        .join("");
+
+      els.mobileKitList.innerHTML = state.profile.mobileGear
+        .map(item => `<li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span><span>${escapeHtml(item)}</span></li>`)
+        .join("");
+    }
+
+    function renderStatsAndHero() {
+      const total = state.photos.length;
+      const dslr = state.photos.filter(p => p.gear === "DSLR").length;
+      const mobile = state.photos.filter(p => p.gear === "Mobile").length;
+
+      els.statTotalCount.textContent = total;
+      els.statDslrCount.textContent = dslr;
+      els.statMobileCount.textContent = mobile;
+      els.adminPhotoCount.textContent = total;
+
+      const featured = state.photos.find(p => p.featured) || state.photos[0];
+      if (featured) {
+        els.featuredHeroImg.src = featured.imageUrl;
+        els.featuredHeroCategory.textContent = featured.category;
+        els.featuredHeroGear.textContent = featured.gear;
+        els.featuredHeroTitle.textContent = featured.title;
+        els.featuredHeroExif.textContent = `${featured.focal || "35mm"} · ${featured.aperture || "f/2.8"} · ${featured.shutter || "1/500s"} · ISO ${featured.iso || "100"}`;
+        els.featuredHeroCard.onclick = () => {
+          const idx = state.filteredPhotos.findIndex(p => p.id === featured.id);
+          if (idx !== -1) {
+            openLightbox(idx);
+          } else {
+            resetAllFilters();
+            const allIdx = state.filteredPhotos.findIndex(p => p.id === featured.id);
+            if (allIdx !== -1) openLightbox(allIdx);
+          }
+        };
+      }
+    }
+
+    function renderGenreTabs() {
+      els.genreFilterContainer.innerHTML = CATEGORIES.map(cat => {
+        const count = cat === "All"
+          ? state.photos.length
+          : state.photos.filter(p => p.category === cat).length;
+        const isActive = state.filters.category === cat;
+        const activeClasses = isActive
+          ? "bg-stone-900 text-white dark:bg-amber-500 dark:text-stone-950 font-semibold shadow-sm"
+          : "bg-white/70 dark:bg-stone-900/80 text-stone-600 dark:text-stone-300 hover:bg-stone-200/70 dark:hover:bg-stone-800 border border-stone-200/80 dark:border-stone-800";
+
+        return `
+          <button type="button" data-category="${cat}"
+            class="genre-tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs whitespace-nowrap transition-all ${activeClasses}">
+            <span>${cat === "All" ? "All Sections" : cat}</span>
+            <span class="font-mono text-[10px] opacity-75 px-1.5 py-0.2 rounded-md bg-black/10 dark:bg-white/10">${count}</span>
+          </button>
+        `;
+      }).join("");
+
+      document.querySelectorAll(".genre-tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.filters.category = btn.dataset.category;
+          renderGenreTabs();
+          renderGallery();
+        });
+      });
+    }
+
+    function getFilteredPhotos() {
+      return state.photos.filter(photo => {
+        const matchesCategory = state.filters.category === "All" || photo.category === state.filters.category;
+        const matchesGear = state.filters.gear === "All" || photo.gear === state.filters.gear;
+        const q = state.filters.search.trim().toLowerCase();
+        const matchesSearch = !q ||
+          (photo.title && photo.title.toLowerCase().includes(q)) ||
+          (photo.location && photo.location.toLowerCase().includes(q)) ||
+          (photo.camera && photo.camera.toLowerCase().includes(q)) ||
+          (photo.story && photo.story.toLowerCase().includes(q));
+        return matchesCategory && matchesGear && matchesSearch;
+      });
+    }
+
+    function renderGallery() {
+      state.filteredPhotos = getFilteredPhotos();
+      const items = state.filteredPhotos;
+
+      // Update filter summary & reset button visibility
+      const isFiltered = state.filters.category !== "All" || state.filters.gear !== "All" || state.filters.search.trim() !== "";
+      els.resetFiltersBtn.classList.toggle("hidden", !isFiltered);
+
+      const sectionLabel = state.filters.category === "All" ? "all sections" : state.filters.category;
+      const gearLabel = state.filters.gear === "All" ? "DSLR & Mobile" : `${state.filters.gear} only`;
+      els.activeFilterSummary.textContent = `Showing ${items.length} ${items.length === 1 ? "frame" : "frames"} in ${sectionLabel} (${gearLabel})`;
+
+      if (items.length === 0) {
+        els.galleryContainer.innerHTML = "";
+        els.emptyGalleryState.classList.remove("hidden");
+        return;
+      }
+
+      els.emptyGalleryState.classList.add("hidden");
+
+      // Apply layout container classes
+      if (state.layout === "masonry") {
+        els.galleryContainer.className = "masonry-grid";
+      } else {
+        els.galleryContainer.className = "max-w-3xl mx-auto space-y-10";
+      }
+
+      els.galleryContainer.innerHTML = items.map((photo, index) => {
+        const isLiked = state.likedIds.has(photo.id);
+        const gearBadgeStyle = photo.gear === "DSLR"
+          ? "bg-amber-500/90 text-stone-950"
+          : "bg-sky-500/90 text-white";
+
+        if (state.layout === "stream") {
+          return `
+            <article class="animate-fade-up rounded-3xl overflow-hidden bg-white dark:bg-gallery-darkCard border border-stone-200/80 dark:border-stone-800 shadow-md">
+              <div class="relative cursor-pointer overflow-hidden bg-stone-200 dark:bg-stone-900" onclick="window.openLightboxByIndex(${index})">
+                <img src="${escapeHtml(photo.imageUrl)}"
+                  onerror="this.onerror=null;this.src='https://placehold.co/1000x700/1c1917/fafaf9?text=${encodeURIComponent(photo.title)}';"
+                  alt="${escapeHtml(photo.title)}"
+                  loading="lazy"
+                  class="w-full max-h-[75vh] object-cover hover:scale-[1.02] transition-transform duration-500" />
+                <div class="absolute top-4 left-4 flex items-center gap-2">
+                  <span class="px-2.5 py-1 rounded-lg bg-black/65 backdrop-blur-md text-white text-xs font-medium">${escapeHtml(photo.category)}</span>
+                  <span class="px-2.5 py-1 rounded-lg ${gearBadgeStyle} font-mono text-xs font-semibold">${escapeHtml(photo.gear)}</span>
+                </div>
+              </div>
+              <div class="p-6 sm:p-8 space-y-3">
+                <div class="flex items-start justify-between gap-4">
+                  <div>
+                    <div class="text-xs font-mono text-stone-500 mb-1">${escapeHtml(photo.location || "On Location")} • ${escapeHtml(photo.camera || photo.gear)}</div>
+                    <h3 class="font-serif text-2xl font-semibold cursor-pointer hover:text-amber-600 dark:hover:text-amber-400" onclick="window.openLightboxByIndex(${index})">${escapeHtml(photo.title)}</h3>
+                  </div>
+                  <button type="button" onclick="window.toggleLikePhoto('${photo.id}', event)"
+                    class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-stone-200 dark:border-stone-800 text-xs font-mono hover:border-rose-400 transition-colors ${isLiked ? "text-rose-500 border-rose-400/50 bg-rose-500/10" : "text-stone-600 dark:text-stone-400"}">
+                    <i data-lucide="heart" class="w-3.5 h-3.5 ${isLiked ? "fill-current" : ""}"></i>
+                    <span>${photo.likes || 0}</span>
+                  </button>
+                </div>
+                <p class="text-sm text-stone-600 dark:text-stone-400 leading-relaxed">${escapeHtml(photo.story || "")}</p>
+              </div>
+            </article>
+          `;
+        }
+
+        // Default Masonry Card
+        return `
+          <article class="masonry-item animate-fade-up group relative rounded-2xl overflow-hidden bg-stone-200 dark:bg-stone-900 border border-stone-200/70 dark:border-stone-800/80 shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer"
+            onclick="window.openLightboxByIndex(${index})">
+            <img src="${escapeHtml(photo.imageUrl)}"
+              onerror="this.onerror=null;this.src='https://placehold.co/800x600/1c1917/fafaf9?text=${encodeURIComponent(photo.title)}';"
+              alt="${escapeHtml(photo.title)}"
+              loading="lazy"
+              class="w-full h-auto block object-cover group-hover:scale-[1.03] transition-transform duration-500" />
+
+            <!-- Top Pills -->
+            <div class="absolute top-3 inset-x-3 flex items-center justify-between pointer-events-none">
+              <span class="px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur-md text-white text-[11px] font-medium">
+                ${escapeHtml(photo.category)}
+              </span>
+              <span class="px-2 py-0.5 rounded-md ${gearBadgeStyle} font-mono text-[10px] font-bold uppercase tracking-wider shadow-sm">
+                ${escapeHtml(photo.gear)}
+              </span>
+            </div>
+
+            <!-- Hover / Touch Scrim Overlay -->
+            <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent p-4 pt-12 text-white opacity-95 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300">
+              <div class="flex items-end justify-between gap-2">
+                <div class="min-w-0">
+                  <h3 class="font-serif text-lg font-semibold truncate">${escapeHtml(photo.title)}</h3>
+                  <p class="font-mono text-[11px] text-stone-300 truncate">
+                    ${escapeHtml(photo.focal || "")} ${photo.aperture ? "· " + escapeHtml(photo.aperture) : ""} ${photo.location ? "· " + escapeHtml(photo.location) : ""}
+                  </p>
+                </div>
+                <button type="button" onclick="window.toggleLikePhoto('${photo.id}', event)"
+                  aria-label="Appreciate photograph"
+                  class="shrink-0 flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-rose-500/80 backdrop-blur-md text-xs font-mono transition-colors ${isLiked ? "text-rose-300 bg-rose-500/30" : "text-white"}">
+                  <i data-lucide="heart" class="w-3.5 h-3.5 ${isLiked ? "fill-current" : ""}"></i>
+                  <span>${photo.likes || 0}</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      lucide.createIcons();
+    }
+
+    function renderAll() {
+      renderProfileAndGear();
+      renderStatsAndHero();
+      renderGenreTabs();
+      renderGallery();
+      if (state.isAdminAuthenticated) {
+        renderAdminPhotosList();
+      }
+      lucide.createIcons();
+    }
+
+    // -----------------------------------------------------------------------
+    // 8. FILTERING & LAYOUT INTERACTIONS
+    // -----------------------------------------------------------------------
+    els.gearFilterBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.filters.gear = btn.dataset.gear;
+        updateGearButtonsUI();
+        renderGallery();
+      });
+    });
+
+    function updateGearButtonsUI() {
+      els.gearFilterBtns.forEach(btn => {
+        const active = btn.dataset.gear === state.filters.gear;
+        if (active) {
+          btn.className = "gear-filter-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-white dark:bg-stone-800 text-stone-900 dark:text-white shadow-sm";
+        } else {
+          btn.className = "gear-filter-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white";
+        }
+      });
+    }
+
+    window.quickFilterGear = function(gearType) {
+      state.filters.gear = gearType;
+      updateGearButtonsUI();
+      renderGallery();
+      document.getElementById("gallery-section").scrollIntoView({ behavior: "smooth" });
+    };
+
+    els.searchInput.addEventListener("input", (e) => {
+      state.filters.search = e.target.value;
+      renderGallery();
+    });
+
+    function resetAllFilters() {
+      state.filters.category = "All";
+      state.filters.gear = "All";
+      state.filters.search = "";
+      els.searchInput.value = "";
+      updateGearButtonsUI();
+      renderGenreTabs();
+      renderGallery();
+    }
+
+    els.resetFiltersBtn.addEventListener("click", resetAllFilters);
+    els.emptyResetBtn.addEventListener("click", resetAllFilters);
+
+    els.layoutToggleBtn.addEventListener("click", () => {
+      state.layout = state.layout === "masonry" ? "stream" : "masonry";
+      els.layoutIcon.setAttribute("data-lucide", state.layout === "masonry" ? "layout-grid" : "rows-3");
+      renderGallery();
+      showToast(`Switched to ${state.layout === "masonry" ? "Masonry Grid" : "Editorial Story Stream"}`);
+    });
+
+    // -----------------------------------------------------------------------
+    // 9. VISITOR APPRECIATION (LIKES) WITH FIRESTORE PERSISTENCE
+    // -----------------------------------------------------------------------
+    window.toggleLikePhoto = async function(photoId, event) {
+      if (event) event.stopPropagation();
+      const target = state.photos.find(p => p.id === photoId);
+      if (!target) return;
+
+      const alreadyLiked = state.likedIds.has(photoId);
+      if (alreadyLiked) {
+        state.likedIds.delete(photoId);
+        target.likes = Math.max(0, (target.likes || 1) - 1);
+      } else {
+        state.likedIds.add(photoId);
+        target.likes = (target.likes || 0) + 1;
+      }
+
+      renderGallery();
+      if (state.lightboxIndex !== -1 && state.filteredPhotos[state.lightboxIndex]?.id === photoId) {
+        els.lbLikeCount.textContent = target.likes;
+      }
+
+      if (state.isCloudConnected && state.db && state.firebaseUser) {
+        try {
+          const ref = doc(state.db, "artifacts", appId, "public", "data", "photographs", photoId);
+          await updateDoc(ref, { likes: target.likes });
+        } catch (err) {
+          console.warn("Like sync note:", err.message);
+        }
+      }
+    };
+
+    // -----------------------------------------------------------------------
+    // 10. LIGHTBOX VIEWER (KEYBOARD + TOUCH SWIPE)
+    // -----------------------------------------------------------------------
+    window.openLightboxByIndex = function(index) {
+      openLightbox(index);
+    };
+
+    function openLightbox(index) {
+      if (index < 0 || index >= state.filteredPhotos.length) return;
+      state.lightboxIndex = index;
+      const photo = state.filteredPhotos[index];
+
+      els.lbCounter.textContent = `${index + 1} / ${state.filteredPhotos.length}`;
+      els.lbCategoryBadge.textContent = photo.category;
+      els.lbGearBadge.textContent = photo.gear;
+      els.lbImage.src = photo.imageUrl;
+      els.lbImage.alt = photo.title;
+      els.lbLocation.textContent = photo.location || "On Location";
+      els.lbDate.textContent = photo.date || "2026";
+      els.lbTitle.textContent = photo.title;
+      els.lbStory.textContent = photo.story || "Captured in natural light.";
+      els.lbGearTypeTag.textContent = `${photo.gear} CAPTURE`;
+      els.lbCameraModel.textContent = photo.camera || photo.gear;
+      els.lbFocal.textContent = photo.focal || "—";
+      els.lbAperture.textContent = photo.aperture || "—";
+      els.lbShutter.textContent = photo.shutter || "—";
+      els.lbIso.textContent = photo.iso || "—";
+      els.lbLikeCount.textContent = photo.likes || 0;
+
+      els.lbLikeBtn.onclick = () => window.toggleLikePhoto(photo.id);
+      els.lbShareBtn.onclick = () => {
+        copyTextToClipboard(`"${photo.title}" (${photo.category} • ${photo.gear}) — ${window.location.href}`, "Frame details copied!");
+      };
+
+      els.lightboxModal.classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+      lucide.createIcons();
+    }
+
+    function closeLightbox() {
+      els.lightboxModal.classList.add("hidden");
+      document.body.style.overflow = "";
+      state.lightboxIndex = -1;
+    }
+
+    function stepLightbox(delta) {
+      if (state.lightboxIndex === -1 || state.filteredPhotos.length === 0) return;
+      const nextIdx = (state.lightboxIndex + delta + state.filteredPhotos.length) % state.filteredPhotos.length;
+      openLightbox(nextIdx);
+    }
+
+    els.lbCloseBtn.addEventListener("click", closeLightbox);
+    els.lbPrevBtn.addEventListener("click", () => stepLightbox(-1));
+    els.lbNextBtn.addEventListener("click", () => stepLightbox(1));
+
+    // Touch swipe support for mobile visitors
+    let touchStartX = 0;
+    els.lightboxStage.addEventListener("touchstart", (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    els.lightboxStage.addEventListener("touchend", (e) => {
+      const touchEndX = e.changedTouches[0].screenX;
+      const diff = touchStartX - touchEndX;
+      if (Math.abs(diff) > 45) {
+        stepLightbox(diff > 0 ? 1 : -1);
+      }
+    }, { passive: true });
+
+    // -----------------------------------------------------------------------
+    // 11. EXCLUSIVE ADMIN STUDIO (AUTH, UPLOAD, EDIT, DELETE, SETTINGS)
+    // -----------------------------------------------------------------------
+    window.openAdminModal = function() {
+      els.adminModal.classList.remove("hidden");
+      if (state.isAdminAuthenticated) {
+        showAdminWorkspace();
+      } else {
+        els.adminLoginGate.classList.remove("hidden");
+        els.adminWorkspace.classList.add("hidden");
+        setTimeout(() => els.adminPinInput.focus(), 100);
+      }
+      lucide.createIcons();
+    };
+
+    function closeAdminModal() {
+      els.adminModal.classList.add("hidden");
+    }
+
+    function showAdminWorkspace() {
+      els.adminLoginGate.classList.add("hidden");
+      els.adminWorkspace.classList.remove("hidden");
+      els.adminLogoutBtn.classList.remove("hidden");
+      els.adminLockIcon.setAttribute("data-lucide", "unlock");
+      els.adminBtnText.textContent = "Studio";
+
+      // Populate settings form
+      els.setBrandTitle.value = state.profile.brandTitle;
+      els.setPhotographerName.value = state.profile.photographerName;
+      els.setHeroHeadline.value = state.profile.heroHeadline;
+      els.setBioText.value = state.profile.bioText;
+      els.setDslrGear.value = state.profile.dslrGear.join("\n");
+      els.setMobileGear.value = state.profile.mobileGear.join("\n");
+      els.setAdminPin.value = state.profile.adminPin;
+
+      renderAdminPhotosList();
+      lucide.createIcons();
+    }
+
+    els.adminTriggerBtn.addEventListener("click", window.openAdminModal);
+    els.closeAdminModalBtn.addEventListener("click", closeAdminModal);
+
+    els.adminLogoutBtn.addEventListener("click", () => {
+      state.isAdminAuthenticated = false;
+      els.adminLogoutBtn.classList.add("hidden");
+      els.adminLockIcon.setAttribute("data-lucide", "lock");
+      els.adminBtnText.textContent = "Admin";
+      closeAdminModal();
+      showToast("Admin session locked", "info");
+      lucide.createIcons();
+    });
+
+    // Passcode Verification
+    els.adminPinForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const entered = els.adminPinInput.value.trim();
+      if (entered === state.profile.adminPin) {
+        state.isAdminAuthenticated = true;
+        els.adminPinInput.value = "";
+        showAdminWorkspace();
+        showToast("Welcome back, Curator!", "success");
+      } else {
+        showToast("Incorrect owner passcode", "error");
+        els.adminPinInput.value = "";
+      }
+    });
+
+    // Optional Firebase Email/Password Auth for Production Firestore Rules
+    document.getElementById("fbAdminSignInBtn").addEventListener("click", async () => {
+      const email = document.getElementById("fbAdminEmail").value.trim();
+      const pass = document.getElementById("fbAdminPassword").value;
+      if (!email || !pass) {
+        showToast("Enter your Firebase Admin email and password", "error");
+        return;
+      }
+      if (!state.auth) {
+        showToast("Configure SELF_HOSTED_FIREBASE_CONFIG in index.html first", "info");
+        return;
+      }
+      try {
+        await signInWithEmailAndPassword(state.auth, email, pass);
+        state.isAdminAuthenticated = true;
+        showAdminWorkspace();
+        showToast("Authenticated with Firebase Admin Account!", "success");
+      } catch (err) {
+        showToast("Firebase sign-in failed: " + err.message, "error");
+      }
+    });
+
+    // Admin Workspace Tabs
+    document.querySelectorAll(".admin-tab-btn").forEach(tabBtn => {
+      tabBtn.addEventListener("click", () => {
+        const targetTab = tabBtn.dataset.adminTab;
+        document.querySelectorAll(".admin-tab-btn").forEach(b => {
+          b.className = "admin-tab-btn px-4 py-2.5 text-xs font-medium border-b-2 border-transparent text-stone-500 hover:text-stone-900 dark:hover:text-white whitespace-nowrap";
+        });
+        tabBtn.className = "admin-tab-btn px-4 py-2.5 text-xs font-semibold border-b-2 border-amber-500 text-amber-600 dark:text-amber-400 whitespace-nowrap";
+
+        document.querySelectorAll(".admin-panel").forEach(panel => panel.classList.add("hidden"));
+        if (targetTab === "upload") els.photoEditorForm.classList.remove("hidden");
+        if (targetTab === "manage") document.getElementById("adminManagePanel").classList.remove("hidden");
+        if (targetTab === "profile") els.adminSettingsForm.classList.remove("hidden");
+        if (targetTab === "firebase") document.getElementById("adminFirebasePanel").classList.remove("hidden");
+      });
+    });
+
+    // Device Photo File Upload with Automatic Canvas Optimization (Fits Firestore < 1MB limit)
+    els.uploadDropZone.addEventListener("click", () => els.photoFileInput.click());
+
+    els.photoFileInput.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const MAX_DIM = 1280;
+          let width = img.width;
+          let height = img.height;
+          if (width > MAX_DIM || height > MAX_DIM) {
+            if (width > height) {
+              height = Math.round((height * MAX_DIM) / width);
+              width = MAX_DIM;
+            } else {
+              width = Math.round((width * MAX_DIM) / height);
+              height = MAX_DIM;
+            }
+          }
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+          const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.82);
+
+          state.uploadedDataUrl = compressedDataUrl;
+          els.uploadPreviewImg.src = compressedDataUrl;
+          els.uploadPreviewImg.classList.remove("hidden");
+          els.uploadPlaceholder.classList.add("hidden");
+          els.photoUrlInput.value = "";
+          showToast("Photograph loaded & optimized!", "success");
+        };
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    els.photoUrlInput.addEventListener("input", (e) => {
+      const val = e.target.value.trim();
+      if (val) {
+        state.uploadedDataUrl = "";
+        els.uploadPreviewImg.src = val;
+        els.uploadPreviewImg.classList.remove("hidden");
+        els.uploadPlaceholder.classList.add("hidden");
+      }
+    });
+
+    // Save / Publish Photograph
+    els.photoEditorForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const imageUrl = state.uploadedDataUrl || els.photoUrlInput.value.trim();
+      if (!imageUrl) {
+        showToast("Please select a photo file or enter an image URL", "error");
+        return;
+      }
+
+      const editingId = els.editPhotoId.value;
+      const isFeatured = els.photoFeaturedInput.checked;
+
+      // If marked featured, unfeature previous featured photo
+      if (isFeatured) {
+        state.photos.forEach(p => { p.featured = false; });
+      }
+
+      const photoPayload = {
+        id: editingId || `frame-${Date.now()}`,
+        title: els.photoTitleInput.value.trim(),
+        location: els.photoLocationInput.value.trim() || "India",
+        category: els.photoCategoryInput.value,
+        gear: els.photoGearInput.value,
+        camera: els.photoCameraInput.value.trim() || (els.photoGearInput.value === "DSLR" ? "DSLR Prime Lens" : "Mobile ProRAW"),
+        focal: els.photoFocalInput.value.trim() || "35mm",
+        aperture: els.photoApertureInput.value.trim() || "f/2.0",
+        shutter: els.photoShutterInput.value.trim() || "1/500s",
+        iso: els.photoIsoInput.value.trim() || "100",
+        story: els.photoStoryInput.value.trim(),
+        imageUrl,
+        featured: isFeatured,
+        likes: editingId ? (state.photos.find(p => p.id === editingId)?.likes || 0) : 0,
+        date: new Date().toLocaleDateString("en-US", { month: "short", year: "numeric" }),
+        createdAt: editingId ? (state.photos.find(p => p.id === editingId)?.createdAt || Date.now()) : Date.now()
+      };
+
+      if (editingId) {
+        const idx = state.photos.findIndex(p => p.id === editingId);
+        if (idx !== -1) state.photos[idx] = photoPayload;
+      } else {
+        state.photos.unshift(photoPayload);
+      }
+
+      // Sync to Firestore if connected
+      if (state.isCloudConnected && state.db && state.firebaseUser) {
+        try {
+          await setDoc(doc(state.db, "artifacts", appId, "public", "data", "photographs", photoPayload.id), photoPayload);
+        } catch (err) {
+          console.warn("Firestore write note:", err.message);
+        }
+      }
+
+      resetPhotoEditorForm();
+      renderAll();
+      showToast(editingId ? "Photograph updated!" : "New photograph published to gallery!", "success");
+    });
+
+    function resetPhotoEditorForm() {
+      els.photoEditorForm.reset();
+      els.editPhotoId.value = "";
+      state.uploadedDataUrl = "";
+      els.uploadPreviewImg.src = "";
+      els.uploadPreviewImg.classList.add("hidden");
+      els.uploadPlaceholder.classList.remove("hidden");
+      els.photoFormHeading.textContent = "Add New Photograph to Portfolio";
+      els.savePhotoSubmitBtn.textContent = "Publish Frame";
+      els.cancelEditPhotoBtn.classList.add("hidden");
+    }
+
+    els.cancelEditPhotoBtn.addEventListener("click", resetPhotoEditorForm);
+
+    // Render Admin Manage List
+    function renderAdminPhotosList() {
+      const q = (els.adminManageSearch.value || "").toLowerCase();
+      const list = state.photos.filter(p =>
+        p.title.toLowerCase().includes(q) ||
+        p.category.toLowerCase().includes(q) ||
+        p.gear.toLowerCase().includes(q)
+      );
+
+      els.adminPhotosList.innerHTML = list.map(photo => `
+        <div class="p-3.5 flex items-center justify-between gap-3 bg-white dark:bg-stone-900 hover:bg-stone-50 dark:hover:bg-stone-800/60 transition-colors">
+          <div class="flex items-center gap-3 min-w-0">
+            <img src="${escapeHtml(photo.imageUrl)}"
+              onerror="this.onerror=null;this.src='https://placehold.co/100x100/27272a/fafafa?text=Frame';"
+              alt="" class="w-12 h-12 rounded-xl object-cover shrink-0 bg-stone-200" />
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <h4 class="font-medium text-sm truncate">${escapeHtml(photo.title)}</h4>
+                ${photo.featured ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-600 dark:text-amber-400 font-mono text-[10px]">Featured</span>' : ""}
+              </div>
+              <p class="text-xs font-mono text-stone-500 truncate">${escapeHtml(photo.category)} • ${escapeHtml(photo.gear)} • ${escapeHtml(photo.location || "")}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="window.editPhotoInStudio('${photo.id}')"
+              class="px-3 py-1.5 rounded-lg text-xs font-medium bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700">
+              Edit
+            </button>
+            <button type="button" onclick="window.deletePhotoFromStudio('${photo.id}')"
+              class="px-3 py-1.5 rounded-lg text-xs font-medium bg-red-500/10 text-red-600 dark:text-red-400 hover:bg-red-500/20">
+              Delete
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    els.adminManageSearch.addEventListener("input", renderAdminPhotosList);
+
+    window.editPhotoInStudio = function(photoId) {
+      const photo = state.photos.find(p => p.id === photoId);
+      if (!photo) return;
+
+      // Switch to Publish/Edit tab
+      document.querySelector('[data-admin-tab="upload"]').click();
+
+      els.editPhotoId.value = photo.id;
+      els.photoFormHeading.textContent = `Editing: ${photo.title}`;
+      els.savePhotoSubmitBtn.textContent = "Update Frame";
+      els.cancelEditPhotoBtn.classList.remove("hidden");
+
+      els.photoTitleInput.value = photo.title;
+      els.photoLocationInput.value = photo.location || "";
+      els.photoCategoryInput.value = photo.category;
+      els.photoGearInput.value = photo.gear;
+      els.photoCameraInput.value = photo.camera || "";
+      els.photoFocalInput.value = photo.focal || "";
+      els.photoApertureInput.value = photo.aperture || "";
+      els.photoShutterInput.value = photo.shutter || "";
+      els.photoIsoInput.value = photo.iso || "";
+      els.photoStoryInput.value = photo.story || "";
+      els.photoFeaturedInput.checked = Boolean(photo.featured);
+
+      if (photo.imageUrl.startsWith("data:")) {
+        state.uploadedDataUrl = photo.imageUrl;
+        els.photoUrlInput.value = "";
+      } else {
+        state.uploadedDataUrl = "";
+        els.photoUrlInput.value = photo.imageUrl;
+      }
+      els.uploadPreviewImg.src = photo.imageUrl;
+      els.uploadPreviewImg.classList.remove("hidden");
+      els.uploadPlaceholder.classList.add("hidden");
+    };
+
+    window.deletePhotoFromStudio = function(photoId) {
+      const target = state.photos.find(p => p.id === photoId);
+      if (!target) return;
+
+      openConfirmModal(
+        "Remove Photograph?",
+        `Are you sure you want to permanently remove "${target.title}" from your portfolio?`,
+        async () => {
+          state.photos = state.photos.filter(p => p.id !== photoId);
+          renderAll();
+          showToast("Photograph removed from portfolio", "info");
+
+          if (state.isCloudConnected && state.db && state.firebaseUser) {
+            try {
+              await deleteDoc(doc(state.db, "artifacts", appId, "public", "data", "photographs", photoId));
+            } catch (err) {
+              console.warn("Firestore delete note:", err.message);
+            }
+          }
+        }
+      );
+    };
+
+    // Save Profile, Gear & Admin Passcode Settings
+    els.adminSettingsForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      state.profile.brandTitle = els.setBrandTitle.value.trim() || state.profile.brandTitle;
+      state.profile.photographerName = els.setPhotographerName.value.trim() || state.profile.photographerName;
+      state.profile.heroHeadline = els.setHeroHeadline.value.trim() || state.profile.heroHeadline;
+      state.profile.bioText = els.setBioText.value.trim() || state.profile.bioText;
+      state.profile.dslrGear = els.setDslrGear.value.split("\n").map(s => s.trim()).filter(Boolean);
+      state.profile.mobileGear = els.setMobileGear.value.split("\n").map(s => s.trim()).filter(Boolean);
+
+      const newPin = els.setAdminPin.value.trim();
+      if (newPin.length >= 4) {
+        state.profile.adminPin = newPin;
+      }
+
+      renderProfileAndGear();
+      showToast("Portfolio identity & gear updated!", "success");
+
+      if (state.isCloudConnected && state.db && state.firebaseUser) {
+        try {
+          await setDoc(doc(state.db, "artifacts", appId, "public", "data", "settings", "portfolioProfile"), state.profile);
+        } catch (err) {
+          console.warn("Settings sync note:", err.message);
+        }
+      }
+    });
+
+    // -----------------------------------------------------------------------
+    // 12. THEME SWITCHER, KEYBOARD SHORTCUTS & UTILITIES
+    // -----------------------------------------------------------------------
+    document.getElementById("themeToggleBtn").addEventListener("click", () => {
+      document.documentElement.classList.toggle("dark");
+      lucide.createIcons();
+    });
+
+    document.getElementById("copyPortfolioLinkBtn").addEventListener("click", () => {
+      copyTextToClipboard(window.location.href, "Portfolio link copied to clipboard!");
+    });
+
+    document.addEventListener("keydown", (e) => {
+      // Lightbox keyboard navigation
+      if (!els.lightboxModal.classList.contains("hidden")) {
+        if (e.key === "Escape") closeLightbox();
+        if (e.key === "ArrowLeft") stepLightbox(-1);
+        if (e.key === "ArrowRight") stepLightbox(1);
+        return;
+      }
+
+      // Close Admin Modal on Escape
+      if (!els.adminModal.classList.contains("hidden") && e.key === "Escape") {
+        closeAdminModal();
+        return;
+      }
+
+      // Quick Owner Shortcut: Shift + A (when not typing in an input)
+      const tag = document.activeElement?.tagName;
+      if (e.shiftKey && (e.key === "A" || e.key === "a") && tag !== "INPUT" && tag !== "TEXTAREA") {
+        e.preventDefault();
+        window.openAdminModal();
+      }
+    });
+
+    function escapeHtml(str) {
+      if (!str) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // Initialize UI & Firebase sync on load
+    window.addEventListener("DOMContentLoaded", () => {
+      renderAll();
+      initFirebaseSync();
+    });
+  </script>
+</body>
+</html>
